@@ -1,5 +1,5 @@
 -- Little Archive — Supabase Database & Storage Security Schema
--- Run this in your Supabase SQL Editor before enabling journal/memory features.
+-- Safe to run multiple times in Supabase SQL Editor (idempotent policies).
 -- Note: Authentication is private (disable public signups in Supabase Auth Settings -> Email -> Allow new users to sign up = OFF).
 
 create extension if not exists "pgcrypto";
@@ -19,19 +19,23 @@ create table if not exists public.journal_entries (
 
 alter table public.journal_entries enable row level security;
 
+drop policy if exists "Users can view their own journal entries" on public.journal_entries;
 create policy "Users can view their own journal entries"
   on public.journal_entries for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own journal entries" on public.journal_entries;
 create policy "Users can insert their own journal entries"
   on public.journal_entries for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own journal entries" on public.journal_entries;
 create policy "Users can update their own journal entries"
   on public.journal_entries for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own journal entries" on public.journal_entries;
 create policy "Users can delete their own journal entries"
   on public.journal_entries for delete
   using (auth.uid() = user_id);
@@ -48,19 +52,23 @@ create table if not exists public.collections (
 
 alter table public.collections enable row level security;
 
+drop policy if exists "Users can view their own collections" on public.collections;
 create policy "Users can view their own collections"
   on public.collections for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own collections" on public.collections;
 create policy "Users can insert their own collections"
   on public.collections for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own collections" on public.collections;
 create policy "Users can update their own collections"
   on public.collections for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own collections" on public.collections;
 create policy "Users can delete their own collections"
   on public.collections for delete
   using (auth.uid() = user_id);
@@ -81,19 +89,23 @@ create table if not exists public.memories (
 
 alter table public.memories enable row level security;
 
+drop policy if exists "Users can view their own memories" on public.memories;
 create policy "Users can view their own memories"
   on public.memories for select
   using (auth.uid() = user_id);
 
+drop policy if exists "Users can insert their own memories" on public.memories;
 create policy "Users can insert their own memories"
   on public.memories for insert
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can update their own memories" on public.memories;
 create policy "Users can update their own memories"
   on public.memories for update
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+drop policy if exists "Users can delete their own memories" on public.memories;
 create policy "Users can delete their own memories"
   on public.memories for delete
   using (auth.uid() = user_id);
@@ -103,6 +115,7 @@ insert into storage.buckets (id, name, public)
 values ('memory-photos', 'memory-photos', false)
 on conflict (id) do nothing;
 
+drop policy if exists "Authenticated users can read their own memory photos" on storage.objects;
 create policy "Authenticated users can read their own memory photos"
   on storage.objects for select
   using (
@@ -110,6 +123,7 @@ create policy "Authenticated users can read their own memory photos"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
+drop policy if exists "Authenticated users can upload their own memory photos" on storage.objects;
 create policy "Authenticated users can upload their own memory photos"
   on storage.objects for insert
   with check (
@@ -117,6 +131,7 @@ create policy "Authenticated users can upload their own memory photos"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
+drop policy if exists "Authenticated users can update their own memory photos" on storage.objects;
 create policy "Authenticated users can update their own memory photos"
   on storage.objects for update
   using (
@@ -124,6 +139,7 @@ create policy "Authenticated users can update their own memory photos"
     and auth.uid()::text = (storage.foldername(name))[1]
   );
 
+drop policy if exists "Authenticated users can delete their own memory photos" on storage.objects;
 create policy "Authenticated users can delete their own memory photos"
   on storage.objects for delete
   using (
