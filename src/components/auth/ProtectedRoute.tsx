@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../../hooks/useAuth';
 
@@ -14,22 +13,18 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (loading) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center px-6">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-page)] px-6">
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4 }}
-          className="dream-panel flex flex-col items-center gap-4 rounded-2xl px-8 py-7 text-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="editorial-card rounded-2xl px-8 py-6 text-center"
         >
-          <Sparkles className="h-6 w-6 animate-pulse text-[#A99BFF]" />
-          <div className="space-y-1">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#8DEBFF]">
-              Verifying Keycard
-            </p>
-            <p className="font-serif text-lg italic text-[#F1E8D5]/80">
-              Checking your private sanctuary session...
-            </p>
-          </div>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500 dark:text-zinc-400">
+            Verifying Session
+          </p>
+          <p className="mt-1 font-serif text-lg italic text-zinc-800 dark:text-zinc-200">
+            Unlocking your private archive...
+          </p>
         </motion.div>
       </div>
     );

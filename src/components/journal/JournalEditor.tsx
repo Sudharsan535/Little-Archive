@@ -1,16 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  Check,
-  Maximize2,
-  Minimize2,
-  Plus,
-  Save,
-  Sparkles,
-  Tag,
-  X,
-} from 'lucide-react';
-import { GamePanel } from '../ui/GamePanel';
+import { Check, Maximize2, Minimize2, Plus, Save, Tag, X } from 'lucide-react';
 import {
   MOOD_OPTIONS,
   getTodayLocalDate,
@@ -35,12 +25,11 @@ export function JournalEditor({
   saving = false,
   onSave,
   onCancelEdit,
-  hudLabel = 'SAVE TERMINAL // TODAY’S JOURNAL',
+  hudLabel = "Today's Journal",
   submitLabel,
   allowDateEdit = false,
 }: JournalEditorProps) {
   const prefersReducedMotion = useReducedMotion();
-  const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   const [title, setTitle] = useState(initialEntry?.title ?? '');
   const [content, setContent] = useState(initialEntry?.content ?? '');
@@ -54,7 +43,6 @@ export function JournalEditor({
   const [validationError, setValidationError] = useState<string | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
-  // Sync form when switching between entries or loading today's existing entry
   useEffect(() => {
     setTitle(initialEntry?.title ?? '');
     setContent(initialEntry?.content ?? '');
@@ -64,7 +52,6 @@ export function JournalEditor({
     setValidationError(null);
   }, [initialEntry]);
 
-  // Allow Escape to exit distraction-free mode
   useEffect(() => {
     if (!distractionFree) return;
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -101,7 +88,7 @@ export function JournalEditor({
     setValidationError(null);
 
     if (!content.trim()) {
-      setValidationError('Write a few thoughts before saving this memory crystal.');
+      setValidationError('Write a few words before saving your entry.');
       return;
     }
 
@@ -120,19 +107,17 @@ export function JournalEditor({
   };
 
   const effectiveSubmitLabel =
-    submitLabel ?? (initialEntry ? 'Update Save Entry' : 'Save to Archive');
+    submitLabel ?? (initialEntry ? 'Update Entry' : 'Save Entry');
 
-  const editorBody = (
+  const formContent = (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* Title & Date Row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
-          ref={titleInputRef}
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Name this chapter..."
-          className="w-full flex-1 rounded-xl border border-[#A99BFF]/20 bg-[#0B1020]/70 px-4 py-3 font-serif text-xl text-[#F1E8D5] placeholder:text-[#F1E8D5]/30 focus:border-[#8DEBFF]/60 focus:outline-none focus:ring-2 focus:ring-[#8DEBFF]/15"
+          placeholder="Entry title..."
+          className="w-full flex-1 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 font-serif text-xl font-medium text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:bg-zinc-950"
         />
 
         {allowDateEdit && (
@@ -140,22 +125,20 @@ export function JournalEditor({
             type="date"
             value={entryDate}
             onChange={(e) => setEntryDate(e.target.value)}
-            className="rounded-xl border border-[#A99BFF]/20 bg-[#0B1020]/70 px-3.5 py-3 font-mono text-xs text-[#8DEBFF] focus:border-[#8DEBFF]/60 focus:outline-none"
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-3 font-mono text-xs text-zinc-800 focus:border-zinc-950 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:focus:border-white"
           />
         )}
       </div>
 
-      {/* Mood Selector */}
+      {/* Mood Pills */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F1E8D5]/55">
-            Status Effect // Mood
-          </span>
-          <span className="font-mono text-[10px] text-[#A99BFF]">
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Mood</span>
+          <span className="font-mono text-[11px] text-zinc-400">
             {wordCount} {wordCount === 1 ? 'word' : 'words'}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {MOOD_OPTIONS.map((option) => {
             const selected = mood === option.id;
             return (
@@ -163,54 +146,42 @@ export function JournalEditor({
                 key={option.id}
                 type="button"
                 onClick={() => setMood(option.id)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-1.5 text-xs transition-all ${
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   selected
-                    ? 'border-[#8DEBFF]/65 bg-[#19152E] text-[#F1E8D5] shadow-[0_0_16px_rgba(141,235,255,0.16)]'
-                    : 'border-[#A99BFF]/18 bg-[#0B1020]/55 text-[#F1E8D5]/65 hover:border-[#A99BFF]/40 hover:text-[#F1E8D5]'
+                    ? 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950'
+                    : 'border border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white'
                 }`}
               >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{
-                    backgroundColor: option.color,
-                    boxShadow: selected ? `0 0 8px ${option.color}` : undefined,
-                  }}
-                />
-                <span>{option.label}</span>
-                <span className="font-mono text-[9px] uppercase tracking-wider opacity-60">
-                  {option.hudCode}
-                </span>
+                {option.label}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Journal Writing Surface */}
-      <div>
-        <textarea
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          rows={distractionFree ? 14 : 7}
-          placeholder="What happened today? What small detail do you want your future self to remember..."
-          className={`w-full resize-y rounded-2xl border border-[#A99BFF]/20 bg-[#0B1020]/75 p-4 font-serif text-lg leading-relaxed text-[#F1E8D5] placeholder:text-[#F1E8D5]/28 focus:border-[#8DEBFF]/55 focus:outline-none focus:ring-2 focus:ring-[#8DEBFF]/15 ${
-            distractionFree ? 'min-h-[45vh] text-xl leading-loose' : ''
-          }`}
-        />
-      </div>
+      {/* Content */}
+      <textarea
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        rows={distractionFree ? 14 : 7}
+        placeholder="Write your thoughts for today..."
+        className={`w-full resize-y rounded-2xl border border-zinc-200 bg-zinc-50 p-4 font-serif text-lg leading-relaxed text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white dark:focus:bg-zinc-950 ${
+          distractionFree ? 'min-h-[46vh] text-xl leading-loose' : ''
+        }`}
+      />
 
-      {/* Tags Input */}
+      {/* Tags */}
       <div className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[180px]">
-            <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#A99BFF]/70" />
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Tag className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={tagDraft}
               onChange={(e) => setTagDraft(e.target.value)}
               onKeyDown={handleTagKeyDown}
-              placeholder="Add tag + Enter (e.g. midnight, rain)"
-              className="w-full rounded-xl border border-[#A99BFF]/18 bg-[#0B1020]/65 py-2 pl-9 pr-3 font-mono text-xs text-[#F1E8D5] placeholder:text-[#F1E8D5]/30 focus:border-[#8DEBFF]/55 focus:outline-none"
+              placeholder="Add tag and press Enter..."
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-xs text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-white dark:focus:border-white"
             />
           </div>
           {tagDraft.trim() && (
@@ -220,7 +191,7 @@ export function JournalEditor({
                 addTag(tagDraft);
                 setTagDraft('');
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[#A99BFF]/30 bg-[#19152E] px-3 py-2 font-mono text-xs text-[#A99BFF] hover:border-[#8DEBFF]/50"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-zinc-300 px-3 py-2 text-xs font-medium text-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
             >
               <Plus className="h-3.5 w-3.5" />
               Add
@@ -228,19 +199,18 @@ export function JournalEditor({
           )}
         </div>
 
-        {/* Active & Suggested Tags */}
         <div className="flex flex-wrap items-center gap-1.5">
           {tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#8DEBFF]/35 bg-[#8DEBFF]/10 px-2.5 py-0.5 font-mono text-[11px] text-[#8DEBFF]"
+              className="inline-flex items-center gap-1 rounded-full bg-zinc-950 px-2.5 py-0.5 font-mono text-[11px] text-white dark:bg-white dark:text-zinc-950"
             >
               #{tag}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
                 aria-label={`Remove ${tag}`}
-                className="cursor-pointer text-[#8DEBFF]/70 hover:text-[#F1E8D5]"
+                className="cursor-pointer opacity-75 hover:opacity-100"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -252,7 +222,7 @@ export function JournalEditor({
               key={suggestion}
               type="button"
               onClick={() => addTag(suggestion)}
-              className="cursor-pointer rounded-full border border-[#A99BFF]/15 bg-[#19152E]/45 px-2.5 py-0.5 font-mono text-[10px] text-[#F1E8D5]/45 transition-colors hover:border-[#A99BFF]/40 hover:text-[#A99BFF]"
+              className="cursor-pointer rounded-full border border-zinc-200 px-2.5 py-0.5 font-mono text-[10px] text-zinc-500 transition-colors hover:border-zinc-400 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white"
             >
               + #{suggestion}
             </button>
@@ -260,25 +230,24 @@ export function JournalEditor({
         </div>
       </div>
 
-      {/* Validation Error */}
       {validationError && (
-        <p role="alert" className="font-mono text-xs text-[#E9A7C8]">
+        <p role="alert" className="text-xs font-medium text-zinc-900 dark:text-zinc-200">
           {validationError}
         </p>
       )}
 
-      {/* Action Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+      {/* Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setDistractionFree((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#A99BFF]/25 bg-[#19152E]/70 px-3.5 py-2 font-mono text-xs text-[#F1E8D5]/80 transition-colors hover:border-[#8DEBFF]/50 hover:text-[#8DEBFF]"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-white"
           >
             {distractionFree ? (
               <>
                 <Minimize2 className="h-3.5 w-3.5" />
-                Exit Focus Mode
+                Exit Focus
               </>
             ) : (
               <>
@@ -292,7 +261,7 @@ export function JournalEditor({
             <button
               type="button"
               onClick={onCancelEdit}
-              className="cursor-pointer rounded-xl border border-[#A99BFF]/18 px-3.5 py-2 font-mono text-xs text-[#F1E8D5]/60 transition-colors hover:text-[#F1E8D5]"
+              className="cursor-pointer rounded-full px-3.5 py-2 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
             >
               Cancel
             </button>
@@ -303,27 +272,25 @@ export function JournalEditor({
           <AnimatePresence>
             {justSaved && (
               <motion.span
-                initial={prefersReducedMotion ? false : { opacity: 0, x: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, x: 6 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0 }}
-                className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8DEBFF]"
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-300"
               >
                 <Check className="h-3.5 w-3.5" />
-                Memory Saved
+                Saved
               </motion.span>
             )}
           </AnimatePresence>
 
-          <motion.button
+          <button
             type="submit"
             disabled={saving}
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#8DEBFF]/50 bg-gradient-to-r from-[#A99BFF]/25 via-[#8DEBFF]/20 to-[#19152E] px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F1E8D5] shadow-[0_0_22px_rgba(141,235,255,0.18)] transition-all hover:border-[#8DEBFF] disabled:cursor-wait disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-zinc-950 px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
           >
-            <Save className="h-3.5 w-3.5 text-[#8DEBFF]" />
+            <Save className="h-3.5 w-3.5" />
             {saving ? 'Saving...' : effectiveSubmitLabel}
-          </motion.button>
+          </button>
         </div>
       </div>
     </form>
@@ -331,42 +298,27 @@ export function JournalEditor({
 
   if (distractionFree) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#070A15]/95 p-4 backdrop-blur-2xl sm:p-8">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-4xl"
-        >
-          <GamePanel
-            hudLabel="DISTRACTION-FREE SANCTUARY // PRESS ESC TO EXIT"
-            accent="cyan"
-            className="p-6 sm:p-9"
-            hudRight={
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E9A7C8]">
-                <Sparkles className="h-3 w-3" />
-                Quiet Hour
-              </span>
-            }
-          >
-            {editorBody}
-          </GamePanel>
-        </motion.div>
+      <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-white p-4 sm:p-10 dark:bg-zinc-950">
+        <div className="w-full max-w-3xl">
+          <div className="mb-4 flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+            <span className="font-mono text-xs uppercase tracking-[0.16em] text-zinc-500">
+              Focus Mode · Press Esc to exit
+            </span>
+            <span className="font-mono text-xs text-zinc-400">{entryDate}</span>
+          </div>
+          {formContent}
+        </div>
       </div>
     );
   }
 
   return (
-    <GamePanel
-      hudLabel={hudLabel}
-      accent="lavender"
-      className="p-5 sm:p-7"
-      hudRight={
-        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8DEBFF]/80">
-          {entryDate}
-        </span>
-      }
-    >
-      {editorBody}
-    </GamePanel>
+    <div className="editorial-card rounded-2xl p-5 sm:p-7">
+      <div className="mb-4 flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+        <h2 className="text-base font-semibold text-zinc-950 dark:text-white">{hudLabel}</h2>
+        <span className="font-mono text-xs text-zinc-400">{entryDate}</span>
+      </div>
+      {formContent}
+    </div>
   );
 }

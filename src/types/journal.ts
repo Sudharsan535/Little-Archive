@@ -9,17 +9,15 @@ export type MoodId =
 export interface MoodOption {
   id: MoodId;
   label: string;
-  hudCode: string;
-  color: string;
 }
 
 export const MOOD_OPTIONS: MoodOption[] = [
-  { id: 'serene', label: 'Serene', hudCode: 'MP +2', color: '#8DEBFF' },
-  { id: 'nostalgic', label: 'Nostalgic', hudCode: 'ECHO', color: '#A99BFF' },
-  { id: 'inspired', label: 'Inspired', hudCode: 'SPARK', color: '#F1E8D5' },
-  { id: 'reflective', label: 'Reflective', hudCode: 'CALM', color: '#A99BFF' },
-  { id: 'melancholic', label: 'Melancholic', hudCode: 'RAIN', color: '#E9A7C8' },
-  { id: 'triumphant', label: 'Triumphant', hudCode: 'CLEAR', color: '#8DEBFF' },
+  { id: 'serene', label: 'Serene' },
+  { id: 'nostalgic', label: 'Nostalgic' },
+  { id: 'inspired', label: 'Inspired' },
+  { id: 'reflective', label: 'Reflective' },
+  { id: 'melancholic', label: 'Melancholic' },
+  { id: 'triumphant', label: 'Triumphant' },
 ];
 
 export interface JournalEntry {
@@ -46,9 +44,7 @@ export function getMoodOption(mood: string): MoodOption {
   return (
     MOOD_OPTIONS.find((item) => item.id === mood) ?? {
       id: 'reflective',
-      label: mood || 'Reflective',
-      hudCode: 'LOG',
-      color: '#A99BFF',
+      label: mood ? mood.charAt(0).toUpperCase() + mood.slice(1) : 'Reflective',
     }
   );
 }
