@@ -32,7 +32,7 @@ function formatLiveClock(date: Date): { dateLabel: string; timeLabel: string } {
 
 export function LandingPage() {
   const navigate = useNavigate();
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
   const [now, setNow] = useState<Date>(() => new Date());
@@ -49,7 +49,7 @@ export function LandingPage() {
   const { dateLabel, timeLabel } = formatLiveClock(now);
 
   const handleEnterWorld = () => {
-    if (loading || isEntering) return;
+    if (isEntering) return;
     setIsEntering(true);
     const target = user ? '/dashboard' : '/login';
     window.setTimeout(
@@ -108,7 +108,7 @@ export function LandingPage() {
         <motion.button
           type="button"
           onClick={handleEnterWorld}
-          disabled={loading || isEntering}
+          disabled={isEntering}
           whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
           whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
           className="group mt-9 inline-flex cursor-pointer items-center gap-3 rounded-full bg-zinc-950 px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-lg shadow-zinc-950/15 transition-all hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60 dark:bg-white dark:text-zinc-950 dark:shadow-white/10 dark:hover:bg-zinc-200"

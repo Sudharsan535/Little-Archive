@@ -31,14 +31,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     let isMounted = true;
 
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!isMounted) return;
-      if (!error) {
-        setSession(data.session);
-        setUser(data.session?.user ?? null);
-      }
-      setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data, error }) => {
+        if (!isMounted) return;
+        if (!error) {
+          setSession(data.session);
+          setUser(data.session?.user ?? null);
+        }
+      })
+      .catch(() => {
+        // Ensure loading never hangs if session storage or network fails
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
 
     const {
       data: { subscription },
