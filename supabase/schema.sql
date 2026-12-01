@@ -146,3 +146,9 @@ create policy "Authenticated users can delete their own memory photos"
     bucket_id = 'memory-photos'
     and auth.uid()::text = (storage.foldername(name))[1]
   );
+
+-- 5. Table Grants for Authenticated Role (prevents PostgreSQL 42501 permission denied)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.journal_entries to authenticated;
+grant select, insert, update, delete on table public.collections to authenticated;
+grant select, insert, update, delete on table public.memories to authenticated;
