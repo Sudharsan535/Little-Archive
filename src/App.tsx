@@ -22,7 +22,9 @@ const TimelinePage = lazy(() =>
 const CollectionsPage = lazy(() =>
   import('./pages/CollectionsPage').then((m) => ({ default: m.CollectionsPage }))
 );
-const ChamberSoonPage = lazy(() => import('./pages/ChamberSoonPage'));
+const MemoryRoomPage = lazy(() =>
+  import('./pages/MemoryRoomPage').then((m) => ({ default: m.MemoryRoomPage }))
+);
 
 function RouteLoader() {
   return (
@@ -86,11 +88,7 @@ export function App() {
                   path="/memory-room"
                   element={
                     <ProtectedRoute>
-                      <ChamberSoonPage
-                        sector="MEMORY ROOM"
-                        title="Dreamer's Memory Room"
-                        description="Your interactive memory room connecting objects to your journal, timeline, and photo wall is coming in the next final step."
-                      />
+                      <MemoryRoomPage />
                     </ProtectedRoute>
                   }
                 />
